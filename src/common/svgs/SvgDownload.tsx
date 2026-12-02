@@ -1,6 +1,6 @@
 import * as React from "react";
 
-function SvgDownload(props) {
+function SvgDownload(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 1000 1000"

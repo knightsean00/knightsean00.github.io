@@ -1,4 +1,5 @@
-@import "../common/variables";
+@use "sass:map";
+@use "../common/variables" as *;
 
 $card-fade: 1s;
 
@@ -28,7 +29,7 @@ $card-fade: 1s;
     align-items: center;
 }
 
-@media (min-width: map-get($breakpoints, "md")) {
+@media (min-width: map.get($breakpoints, "md")) {
     .card {
         width: 55%;
         max-width: 55%;

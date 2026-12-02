@@ -1,6 +1,6 @@
 import * as React from "react";
 
-function SvgLinkedin(props) {
+function SvgLinkedin(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 1000 1000"

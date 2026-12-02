@@ -9,8 +9,18 @@ import projects from '../../common/projects';
 
 const maxCards = 4;
 
-class Home extends React.Component {
-    constructor(props) {
+interface State {
+    scroll: number;
+}
+
+class Home extends React.Component<object, State> {
+    top: React.RefObject<HTMLDivElement | null>;
+    about: React.RefObject<HTMLDivElement | null>;
+    projects: React.RefObject<HTMLDivElement | null>;
+    music: React.RefObject<HTMLDivElement | null>;
+    links: Record<string, React.RefObject<HTMLDivElement | null> | string>;
+
+    constructor(props: object) {
         super(props);
         this.state = {
             scroll: window.scrollY
@@ -18,24 +28,25 @@ class Home extends React.Component {
         this.scrollListen = this.scrollListen.bind(this);
         this.scrollTo = this.scrollTo.bind(this);
 
-        this.top = React.createRef();
-        this.about = React.createRef();
-        this.projects = React.createRef();
-        this.music = React.createRef();
+        this.top = React.createRef<HTMLDivElement>();
+        this.about = React.createRef<HTMLDivElement>();
+        this.projects = React.createRef<HTMLDivElement>();
+        this.music = React.createRef<HTMLDivElement>();
 
         this.links = {"HOME": this.top, 
             "ABOUT": this.about, 
             "PROJECTS": this.projects, 
             "MUSIC": this.music,
-            "RESUME": process.env.PUBLIC_URL + "/pdfs/sean-knight-resume.pdf"
+            "RESUME": `${import.meta.env.BASE_URL}pdfs/sean-knight-resume.pdf`
         };
     }
 
-    scrollTo(event) {
-        if (typeof(this.links[event.target.innerText]) === "string" || this.links[event.target.innerText] instanceof String) {
-            window.open(this.links[event.target.innerText])
-        } else if (this.links[event.target.innerText]){
-            this.links[event.target.innerText].current.scrollIntoView();
+    scrollTo(event: React.MouseEvent<HTMLElement>) {
+        const link = this.links[event.currentTarget.innerText];
+        if (typeof link === "string") {
+            window.open(link);
+        } else if (link) {
+            link.current?.scrollIntoView();
         }
     }
 
@@ -52,13 +63,13 @@ class Home extends React.Component {
     }
 
 	render() {
-        let scrollClass = (this.state.scroll > 0) ? "scroll scroll-show" : "scroll";
-        let heroText = (this.state.scroll > 0) ? "hero-text hero-text-scroll" : "hero-text";
+        const scrollClass = (this.state.scroll > 0) ? "scroll scroll-show" : "scroll";
+        const heroText = (this.state.scroll > 0) ? "hero-text hero-text-scroll" : "hero-text";
 		return (
             <div>
                 <Header scrollTo={this.scrollTo} order={["ABOUT", "PROJECTS", "MUSIC", "RESUME"]}/>
                 <div className={scrollClass}></div>
-                <div className="hero" ref={this.home}>
+                <div className="hero" ref={this.top}>
                     <h1 className={heroText}>Welcome</h1>
                 </div>
                 <div className="section bg-white" ref={this.about}>

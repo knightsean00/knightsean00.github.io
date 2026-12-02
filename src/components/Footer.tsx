@@ -6,7 +6,7 @@ import SvgLinkedin from "../common/svgs/SvgLinkedin";
 import SvgMail from "../common/svgs/SvgMail";
 import SvgMusescore from "../common/svgs/SvgMusescore";
 
-class Header extends React.Component {
+class Footer extends React.Component {
 	render() {
         return (
             <footer className="pt-5 pb-5">
@@ -23,7 +23,7 @@ class Header extends React.Component {
                         </div>
                     </div>
                     <div className="footer-row">
-                        <a onClick={() => window.scrollTo(0,0)}><h5>To the top</h5></a>
+                        <button type="button" onClick={() => window.scrollTo(0,0)}><h5>To the top</h5></button>
                     </div>
                 </div>
             </footer>
@@ -31,4 +31,4 @@ class Header extends React.Component {
 	}
 }
 
-export default Header;
+export default Footer;

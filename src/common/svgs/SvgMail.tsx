@@ -1,6 +1,6 @@
 import * as React from "react";
 
-function SvgMail(props) {
+function SvgMail(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 1000 1000"

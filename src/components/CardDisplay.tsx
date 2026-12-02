@@ -1,33 +1,31 @@
 import React from "react";
-import PropTypes from 'prop-types';
 import "../common/main.scss";
 import Card from "./Card";
 import music from "../common/music";
 import projects from "../common/projects";
+import { CardType } from "../types";
 
 
-class CardDisplay extends React.Component {
+interface Props {
+    type: CardType;
+}
+
+class CardDisplay extends React.Component<Props> {
     render() {
-        let data = (this.props.type === "music") ? music : projects;
 
         return (
             <div className="container">
                 <div className="card-container">
                     <a className="no-underline white pb-5 pt-3" href="/"><h2>Home</h2></a>
                     {
-                        
-                        data.map(i => {
-                            return <Card key={i.name} type={this.props.type} data={i} color="black" />
-                        })
+                        this.props.type === "music"
+                            ? music.map(i => <Card key={i.name} type="music" data={i} color="black" />)
+                            : projects.map(i => <Card key={i.name} type="project" data={i} color="black" />)
                     }
                 </div>
             </div>
         )
     }
-}
-
-CardDisplay.propTypes = {
-    type: PropTypes.string.isRequired,
 }
 
 export default CardDisplay;

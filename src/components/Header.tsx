@@ -2,8 +2,20 @@ import React from "react";
 import "../common/main.scss";
 import "./header.scss";
 
-class Header extends React.Component {
-    constructor(props) {
+interface Props {
+    scrollTo: (event: React.MouseEvent<HTMLElement>) => void;
+    order: string[];
+}
+
+interface State {
+    scroll: number;
+    menuOpen: boolean;
+    desktopHeader: string;
+    mobileHeader: string;
+}
+
+class Header extends React.Component<Props, State> {
+    constructor(props: Props) {
         super(props);
         this.state = {
             scroll: window.scrollY,
@@ -16,8 +28,12 @@ class Header extends React.Component {
         this.scrollMenu = this.scrollMenu.bind(this);
     }
 
-    toggleMenu(event) {
-        if (!event.target.parentElement.classList.contains("fade") || event.target.parentElement.classList.contains("mobile-menu")) {
+    toggleMenu(event: React.MouseEvent<HTMLElement>) {
+        const parent = event.currentTarget.parentElement;
+        if (parent == null) {
+            return;
+        }
+        if (!parent.classList.contains("fade") || parent.classList.contains("mobile-menu")) {
             this.setState({menuOpen: !this.state.menuOpen,
                 desktopHeader: "header-links hidden-xs hidden-sm hidden-md",
                 mobileHeader: "mobile-header hidden-lg hidden-xl"
@@ -25,7 +41,7 @@ class Header extends React.Component {
         }
     }
 
-    scrollMenu(event) {
+    scrollMenu(event: React.MouseEvent<HTMLElement>) {
         this.setState({menuOpen: !this.state.menuOpen}, () => {
             document.body.style.overflow = "auto";
             this.props.scrollTo(event);

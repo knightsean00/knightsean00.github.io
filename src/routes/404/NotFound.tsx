@@ -1,5 +1,4 @@
 import React from "react";
-import { Link } from "react-router-dom";
 import "../../common/main.scss";
 import "./404.scss";
 

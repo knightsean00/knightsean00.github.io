@@ -1,6 +1,7 @@
-@import "variables";
-@import "grid";
-@import "font";
+@use "sass:map";
+@use "variables" as *;
+@use "grid";
+@use "font";
 
 html {
     scroll-behavior: smooth;
@@ -70,7 +71,7 @@ body {
 }
 
 
-@media (max-width: map-get($breakpoints, "xl")) {
+@media (max-width: map.get($breakpoints, "xl")) {
     .section-title {
         position:relative;
         text-align:center;
@@ -80,7 +81,7 @@ body {
     }
 }
 
-@media (min-width: map-get($breakpoints, "xl") + 1px) {
+@media (min-width: map.get($breakpoints, "xl") + 1px) {
     .section-title {
         position:fixed;
         top: 50%;

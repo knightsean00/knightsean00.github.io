@@ -1,17 +1,25 @@
 import React from "react";
-import PropTypes from 'prop-types';
 import "../common/main.scss";
 import "./cards.scss";
-import SvgMusescore from '../common/svgs/SvgMusescore';
-import SvgDownload from '../common/svgs/SvgDownload';
+import { CardColor, MusicPiece, Project } from "../types";
 
-const colorMap = {
+type Props =
+    | { type: "music"; data: MusicPiece; color: CardColor }
+    | { type: "project"; data: Project; color: CardColor };
+
+interface State {
+    cardClass: string;
+}
+
+const colorMap: Record<CardColor, string> = {
     "black": "bg-white",
     "white": "bg-black"
 }
 
-class Card extends React.Component {
-    constructor(props) {
+class Card extends React.Component<Props, State> {
+    view: React.RefObject<HTMLDivElement | null>;
+
+    constructor(props: Props) {
         super(props);
         if (this.props.color != null) {
             this.state = {
@@ -25,12 +33,14 @@ class Card extends React.Component {
 
         this.isVisible = this.isVisible.bind(this);
 
-        this.view = React.createRef();
+        this.view = React.createRef<HTMLDivElement>();
     }
 
     isVisible() {
-        const top = this.view.current.getBoundingClientRect().top;
-        const bottom = this.view.current.getBoundingClientRect().bottom;
+        if (this.view.current == null) {
+            return;
+        }
+        const { top, bottom } = this.view.current.getBoundingClientRect();
         if (top <= window.innerHeight && bottom >= 0) {
             this.setState({cardClass: `card ${colorMap[this.props.color]} visible`});
         } else {
@@ -51,7 +61,7 @@ class Card extends React.Component {
             return (
                 <div className={this.state.cardClass} ref={this.view}>
                     <div className="">
-                        <a href={this.props.data.url} target="_blank" rel="noopener noreferrer"><img src={this.props.data.photo} /></a>
+                        <a href={this.props.data.url} target="_blank" rel="noopener noreferrer"><img src={this.props.data.photo ?? undefined} alt={this.props.data.name} /></a>
                     </div>
                     <div className="card-description pl-1 pr-1 pb-3">
                         <a className="text-align-center" href={this.props.data.url}><h4>{this.props.data.name}</h4></a>
@@ -76,7 +86,7 @@ class Card extends React.Component {
                 return (
                     <div className={this.state.cardClass} ref={this.view}>
                         <div className="">
-                            <a href={this.props.data.url} target="_blank" rel="noopener noreferrer"><img src={this.props.data.photo} /></a>
+                            <a href={this.props.data.url} target="_blank" rel="noopener noreferrer"><img src={this.props.data.photo ?? undefined} alt={this.props.data.name} /></a>
                         </div>
                         <div className="card-description pl-1 pr-1">
                             <a className="text-align-center" href={this.props.data.url}><h4>{this.props.data.name}</h4></a>
@@ -101,12 +111,6 @@ class Card extends React.Component {
             <div ref={this.view}></div>
         )
 	}
-}
-
-Card.propTypes = {
-    data: PropTypes.object.isRequired,
-    type: PropTypes.string.isRequired,
-    color: PropTypes.string.isRequired,
 }
 
 export default Card;
