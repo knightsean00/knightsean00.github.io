@@ -1,110 +1,172 @@
-@use "sass:map";
+/*
+ * Design contract
+ *
+ * Fonts (loaded via <link> in the HTML entries, not here):
+ *   --display Instrument Serif   --body Geist   --mono Geist Mono
+ * Body is 17px/1.75 (16px under 560px). --measure (66ch) caps reading width.
+ *
+ * Theme: put .dark or .light on a section container. Sets
+ *   --bg --fg --dim --rule --stroke --vt-rest
+ * Gradient: put data-pair="about|projects|music" on the SAME element as the
+ *   theme class. Sets --a/--b (luminous stops on .dark, deeper on .light) and
+ *   --pair = linear-gradient(90deg, var(--a), var(--b)). Without data-pair the
+ *   pair defaults to --c1 -> --c2. Palette: --c1..--c5.
+ * .box   section container: relative, themed bg/fg, clip-path: inset(0) so its
+ *        fixed .vt is clipped to the section. Use with .dark/.light + data-pair.
+ * .wrap  centred column (max 1120px) that leaves room on the right for --rail.
+ * .section-pad  vertical section padding.
+ * .vt    vertical title. Place `<div class="vt"><a href="#id">Title</a></div>`
+ *        inside a .box. Fixed, vertically centred, uppercase Geist. JS sets
+ *        --p (0..1) on the .box; the gradient fill grows down the letters.
+ * .head  section header: <div class="head"><h2>Title</h2><span class="mono">N total</span></div>
+ *        (title left, mono count right, bottom rule).
+ * .mono  uppercase mono label.
+ * .tlink text link with gradient underline on hover (needs data-pair ancestor
+ *        for the gradient; plain colour otherwise).
+ * --rail width of the right gutter holding .vt (40px under 560px).
+ */
+@use "sass:list";
 @use "variables" as *;
-@use "grid";
 @use "font";
 
-html {
-    scroll-behavior: smooth;
+:root {
+    --c1: #{$c1};
+    --c2: #{$c2};
+    --c3: #{$c3};
+    --c4: #{$c4};
+    --c5: #{$c5};
+    --ink: #{$ink};
+    --ink-fg: #{$ink-fg};
+    --ink-dim: #{$ink-dim};
+    --paper: #{$paper};
+    --paper-fg: #{$paper-fg};
+    --paper-dim: #{$paper-dim};
+    --grad: linear-gradient(90deg, var(--c1), var(--c2), var(--c3), var(--c4), var(--c5));
+    --display: #{$font-display};
+    --body: #{$font-body};
+    --mono: #{$font-mono};
+    --rail: clamp(44px, 6vw, 96px);
+    --measure: 66ch;
+    color-scheme: dark;
 }
 
-body {
-    margin: 0;
-    background-color: black;
-    scrollbar-color: rgb(163, 163, 163);
-    scrollbar-width: 10px;
-    color: white;
+@media (max-width: $bp-s) {
+    :root { --rail: 40px; }
 }
 
-::-webkit-scrollbar {
-    width: 10px;
+// Theme grounds
+.dark {
+    --bg: var(--ink);
+    --fg: var(--ink-fg);
+    --dim: var(--ink-dim);
+    --rule: rgba(232, 230, 238, .12);
+    --stroke: rgba(232, 230, 238, .3);
+    --vt-rest: rgba(232, 230, 238, .22);
+    --a: var(--a-d, var(--c1));
+    --b: var(--b-d, var(--c2));
 }
 
-::-webkit-scrollbar-thumb {
-    background: rgb(196, 196, 196);
-    border-radius: 5px;
+.light {
+    --bg: var(--paper);
+    --fg: var(--paper-fg);
+    --dim: var(--paper-dim);
+    --rule: rgba(23, 22, 28, .14);
+    --stroke: rgba(23, 22, 28, .28);
+    --vt-rest: rgba(23, 22, 28, .2);
+    --a: var(--a-l, var(--c1));
+    --b: var(--b-l, var(--c2));
 }
 
-::-webkit-scrollbar-thumb:hover {
-    background: rgb(230, 230, 230);
+.dark, .light {
+    --pair: linear-gradient(90deg, var(--a), var(--b));
 }
 
-::-webkit-scrollbar-track {
-    background: rgb(53, 53, 53);
+// Section gradient pairs
+@each $name, $p in $pairs {
+    [data-pair="#{$name}"] {
+        --a-d: #{list.nth($p, 1)};
+        --b-d: #{list.nth($p, 2)};
+        --a-l: #{list.nth($p, 3)};
+        --b-l: #{list.nth($p, 4)};
+    }
 }
 
-.text-center {
-    text-align: center;
+// Section container
+.box {
+    position: relative;
+    background: var(--bg);
+    color: var(--fg);
+    clip-path: inset(0);
 }
 
-.section {
-    // min-height: 100vh;
-    min-width: 100%;
-    max-width: 100vw;
+.wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(calc(var(--rail) + 16px), env(safe-area-inset-right, 0px));
+}
 
+.section-pad { padding-block: clamp(72px, 10vw, 128px); }
+
+// Vertical title: fixed so it stays centred; the .box clip-path confines it
+.vt {
+    position: fixed;
+    z-index: 5;
+    top: 50%;
+    right: max(8px, env(safe-area-inset-right, 0px));
+    width: var(--rail);
     display: flex;
-    flex-direction: column;
-    align-items: center;
     justify-content: center;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+    transform: translateY(-50%);
+    pointer-events: none;
 }
 
-.section-title {
-    cursor: pointer;
-    transition: color .25s ease-in-out;
+.vt a {
+    pointer-events: auto;
+    writing-mode: vertical-rl;
+    text-orientation: upright;
+    text-transform: uppercase;
+    white-space: nowrap;
+    font-family: var(--body);
+    font-weight: 500;
+    font-synthesis: none;
+    line-height: 1;
+    // Upright glyphs advance a full 1em, so negative tracking tightens caps to a natural gap
+    font-size: clamp(1.7rem, 1.3rem + 1.1vw, 2.6rem);
+    letter-spacing: -.22em;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    background:
+        linear-gradient(180deg, var(--a), var(--b)) top / 100% calc(var(--p, 0) * 118%) no-repeat,
+        linear-gradient(var(--vt-rest), var(--vt-rest));
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: opacity .3s ease;
 }
 
-.section-title:hover{
-    color: $primary-color;
-    transition: color .25s ease-in-out;
+.vt a:hover { opacity: .8; }
+
+// Section header
+.head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding-bottom: 18px;
+    margin-bottom: 48px;
+    border-bottom: 1px solid var(--rule);
 }
 
-.bg-white {
-    background: white;
-    color: black;
-    fill: black;
+.head h2 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(40px, 5vw, 60px);
+    line-height: 1;
 }
 
-.bg-black {
-    background: black;
-    color: white;
-    fill: white;
-}
+.head .mono { color: var(--dim); }
 
-
-@media (max-width: map.get($breakpoints, "xl")) {
-    .section-title {
-        position:relative;
-        text-align:center;
-    }
-    .section-text {
-        text-align: left;
-    }
-}
-
-@media (min-width: map.get($breakpoints, "xl") + 1px) {
-    .section-title {
-        position:fixed;
-        top: 50%;
-        // left: calc(50% + 600px + 1.5rem);
-        left: clamp(calc(50vw + 575px), 92.5vw, calc(50vw + 850px));
-        // left: calc(50vw + 550px + 2vw);
-        writing-mode: vertical-rl;
-        text-orientation: upright;
-        letter-spacing: .25rem;
-        transform: translate(-100%, -50%);
-    }
-    .section-text {
-        text-align: center;
-    }
-}
-
-.card-container {
-    display:flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items:center;
-}
-
-.no-underline {
-    text-decoration: none;
+@media (prefers-reduced-motion: reduce) {
+    .vt { transform: translateY(-50%) !important; }
 }

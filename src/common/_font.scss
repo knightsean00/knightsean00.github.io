@@ -1,51 +1,95 @@
-@use "sass:map";
-@use "sass:math";
 @use "variables" as *;
 
+// Reset
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+    scroll-behavior: smooth;
+    background: $ink;
+    -webkit-text-size-adjust: 100%;
+}
+
 body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    margin: 0;
+    background: $ink;
+    color: $ink-fg;
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.75;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
 }
 
-@function responsive($minFont, $maxFont) {
-    $slope: math.div(math.div($maxFont - $minFont, math.div(map.get($breakpoints, "xl") - map.get($breakpoints, "sm"), 1px)), 1rem);
-    $y-inter: -1 * math.div(map.get($breakpoints, "md"), 1px) * $slope + $minFont;
-    $middle: calc(#{$y-inter} + (#{$slope} * 100vw));
-    @return clamp($minFont, $middle, $maxFont);
+h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, ul, ol { margin: 0; }
+h1, h2, h3, h4, h5, h6 { font-weight: 400; font-size: inherit; line-height: 1.1; }
+ul, ol { padding: 0; list-style: none; }
+img, svg, video, canvas { display: block; max-width: 100%; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; }
+
+@media (max-width: $bp-s) {
+    body { font-size: 16px; }
 }
 
-@for $i from 1 through 6 {
-    $font-size: calc((7 - $i) / 2.5* $base-size);
-    $spacing: calc((7 - $i) / 6 );
-    h#{$i} {
-        letter-spacing: #{$spacing}rem;
-        font-size: $font-size;
-        text-transform: uppercase;
-        font-family: 'Montserrat', sans-serif;
-        color: inherit;
-    }
-}
-
-p {
-    font-size: $base-size;
-    font-family: 'EB Garamond', sans-serif;
-    font-size: $base-size;
-    color: inherit;
-    line-height: $base-size * 1.75;
-}
-
+// Links
 a {
-    font-family: 'EB Garamond', sans-serif;
-    font-size: $base-size;
     color: inherit;
-    transition: color .25s ease-in-out;
-    line-height: $base-size * 1.75;
+    text-decoration: none;
+    transition: color .25s ease, opacity .25s ease;
 }
 
-a:hover {
-    color:$primary-color;
-    transition: color .25s ease-in-out;
+a:focus-visible {
+    outline: 1px solid $c4;
+    outline-offset: 4px;
 }
 
-.text-align-center {
-    text-align:center;
+// Text link: plain colour, gradient underline grows on hover
+.tlink {
+    position: relative;
+    color: var(--fg);
+}
+
+.tlink::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -3px;
+    height: 1px;
+    background: var(--pair);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform .35s ease;
+}
+
+.tlink:hover::after,
+.tlink:focus-visible::after { transform: scaleX(1); }
+
+// Inline in prose: ::after can't follow wrapped lines, so underline via background
+p .tlink {
+    position: static;
+    background: var(--pair) no-repeat 50% 100% / 0 1px;
+    transition: background-size .35s ease;
+    padding-bottom: 1px;
+}
+
+p .tlink::after { display: none; }
+
+p .tlink:hover,
+p .tlink:focus-visible { background-size: 100% 1px; }
+
+// Utilities
+.mono {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    html { scroll-behavior: auto; }
 }

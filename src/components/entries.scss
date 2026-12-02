@@ -1,0 +1,206 @@
+@use "../common/variables" as *;
+
+// Clear the fixed header on the standalone pages
+.page-top .section-pad { padding-top: clamp(120px, 14vw, 176px); }
+
+// Title: solid colour eases out to reveal the section gradient
+.ttl {
+    background: var(--pair);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: var(--fg);
+    -webkit-text-fill-color: currentColor;
+    transition: color .45s ease;
+}
+
+.entry:hover .ttl, .entry:focus-within .ttl,
+.mrow:hover .ttl, .mrow:focus-within .ttl { color: transparent; }
+
+.entries { display: grid; }
+
+.entry {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 16px clamp(24px, 4vw, 56px);
+    padding-block: 48px;
+    border-bottom: 1px solid var(--rule);
+
+    &:first-child { padding-top: 0; }
+    p { margin: 0 0 1.1em; max-width: var(--measure); }
+    p:last-child { margin-bottom: 0; }
+    h3 {
+        margin: 0 0 20px;
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(34px, 3.6vw, 46px);
+        line-height: 1.05;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+    }
+    h3 a { text-decoration: none; color: inherit; }
+}
+
+.meta {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--dim);
+
+    b {
+        display: block;
+        font-weight: 500;
+        color: var(--fg);
+        letter-spacing: .06em;
+        text-transform: none;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+    .tlink { justify-self: start; text-decoration: none; }
+}
+
+.frame {
+    display: block;
+    padding: 1px;
+    background: var(--rule);
+    transition: background .4s ease;
+    margin-bottom: 24px;
+    max-width: 760px;
+
+    > div {
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background: #000;
+        position: relative;
+    }
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        filter: grayscale(1) brightness(.85);
+        transition: filter .5s ease;
+    }
+}
+
+.entry:hover .frame, .entry:focus-within .frame { background: linear-gradient(135deg, var(--a), var(--b)); }
+.entry:hover .frame img, .entry:focus-within .frame img { filter: none; }
+
+.ph {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    padding: 16px;
+    color: rgba(14, 15, 18, .75);
+    background: linear-gradient(135deg, var(--a), var(--b));
+    filter: saturate(.55);
+    transition: filter .5s ease;
+}
+
+.entry:hover .ph, .entry:focus-within .ph { filter: none; }
+
+.more {
+    display: inline-block;
+    margin-top: 40px;
+    text-decoration: none;
+}
+
+// Music
+.mlist { list-style: none; margin: 0; padding: 0; }
+
+.mrow {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px clamp(20px, 3vw, 40px);
+    padding-block: 40px;
+    border-bottom: 1px solid var(--rule);
+
+    &:first-child { padding-top: 0; }
+    img, .mph { width: 96px; height: 96px; display: block; }
+    img { object-fit: cover; filter: grayscale(.4); transition: filter .4s ease; }
+    .mph { background: var(--pair); }
+    p { margin: 0 0 1.1em; max-width: var(--measure); }
+    p:last-child { margin-bottom: 0; }
+}
+
+.mrow:hover img, .mrow:focus-within img { filter: none; }
+
+.staff {
+    position: relative;
+    padding-block: 6px;
+    margin-bottom: 16px;
+    max-width: var(--measure);
+
+    &::before, &::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 0;
+        height: 41px;
+        pointer-events: none;
+        transform: translateY(8px);
+        -webkit-mask: repeating-linear-gradient(180deg, #000 0 1px, transparent 1px 10px);
+        mask: repeating-linear-gradient(180deg, #000 0 1px, transparent 1px 10px);
+    }
+    &::before { background: var(--rule); }
+    &::after { background: var(--pair); opacity: 0; transition: opacity .4s ease; }
+
+    h3 {
+        position: relative;
+        z-index: 1;
+        margin: 0;
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: 34px;
+        line-height: 1.1;
+        display: inline;
+        background: var(--bg);
+        padding-right: 12px;
+    }
+    h3 a { text-decoration: none; color: inherit; }
+}
+
+.mrow:hover .staff::after, .mrow:focus-within .staff::after { opacity: .85; }
+
+.byline {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 20px;
+    margin-top: 14px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--dim);
+
+    nav { display: flex; gap: 18px; }
+    .tlink { text-decoration: none; }
+}
+
+@media (max-width: $bp-m) {
+    .entry { grid-template-columns: minmax(0, 1fr); }
+    .meta { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); order: 2; }
+}
+
+@media (max-width: $bp-s) {
+    .mrow {
+        grid-template-columns: 64px minmax(0, 1fr);
+        img, .mph { width: 64px; height: 64px; }
+        p { grid-column: 1 / -1; }
+    }
+    .staff h3 { font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ttl, .frame, .frame img, .ph, .mrow img, .staff::after { transition: none; }
+}

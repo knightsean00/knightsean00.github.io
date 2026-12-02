@@ -1,0 +1,23 @@
+@use "../common/variables" as *;
+
+.about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: clamp(28px, 6vw, 80px);
+
+    .lead {
+        font-family: var(--display);
+        font-size: clamp(30px, 3.2vw, 40px);
+        line-height: 1.15;
+        margin: 0 0 18px;
+    }
+
+    .body p {
+        margin: 0 0 1.15em;
+        max-width: var(--measure);
+    }
+}
+
+@media (max-width: $bp-m) {
+    .about { grid-template-columns: minmax(0, 1fr); }
+}
